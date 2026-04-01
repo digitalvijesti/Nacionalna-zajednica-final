@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finansiranje projekata nacionalnih zajednica — Crna Gora</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #fff; color: #1a1a1a; }
+    .wrap { padding: 24px 20px 32px; max-width: 860px; margin: 0 auto; }
+    .header-band { background: #055891; border-radius: 10px; padding: 18px 22px 14px; margin-bottom: 24px; }
+    .header-band .eyebrow { font-size: 11px; color: #85b7eb; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+    .header-band h1 { font-size: 17px; font-weight: 500; color: #fff; line-height: 1.35; }
+    .header-band .sub { font-size: 12px; color: #b5d4f4; margin-top: 5px; }
+    .section-label { font-size: 11px; font-weight: 500; color: #055891; text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 10px; padding-bottom: 5px; border-bottom: 1.5px solid #055891; }
+    .chart-wrap { margin-bottom: 28px; }
+    .bar-row { display: flex; align-items: center; margin-bottom: 9px; gap: 10px; cursor: default; }
+    .rank { font-size: 11px; font-weight: 500; color: #888; min-width: 18px; text-align: right; flex-shrink: 0; }
+    .bar-label-wrap { position: relative; flex: 0 0 210px; min-width: 0; }
+    .bar-label { font-size: 12px; color: #1a1a1a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; cursor: pointer; transition: color 0.15s; }
+    .bar-label:hover { color: #055891; }
+    .tooltip {
+      display: none; position: absolute; left: 0; top: calc(100% + 6px);
+      background: #055891; color: #fff; font-size: 12px; padding: 7px 11px;
+      border-radius: 6px; white-space: normal; max-width: 280px; line-height: 1.45;
+      z-index: 100; pointer-events: none; box-shadow: 0 2px 10px rgba(5,88,145,0.18);
+    }
+    .tooltip::before {
+      content: ''; position: absolute; bottom: 100%; left: 14px;
+      border: 5px solid transparent; border-bottom-color: #055891;
+    }
+    .bar-label-wrap:hover .tooltip { display: block; }
+    .bar-track { flex: 1; height: 26px; background: #e6f1fb; border-radius: 4px; position: relative; overflow: visible; cursor: pointer; }
+    .bar-fill {
+      height: 100%; border-radius: 4px; display: flex; align-items: center;
+      justify-content: flex-end; padding-right: 8px; width: 0;
+      transition: width 0.7s cubic-bezier(0.25, 0.8, 0.25, 1), filter 0.15s;
+      position: relative; overflow: hidden;
+    }
+    .bar-fill:hover { filter: brightness(1.12); }
+    .bar-val { font-size: 11px; font-weight: 500; color: #fff; white-space: nowrap; }
+    .bar-val-out { font-size: 11px; font-weight: 500; color: #055891; white-space: nowrap; flex-shrink: 0; }
+    .bar-tooltip {
+      display: none; position: absolute; top: calc(100% + 6px);
+      left: 50%; transform: translateX(-50%);
+      background: #055891; color: #fff; font-size: 12px; padding: 7px 12px;
+      border-radius: 6px; white-space: nowrap; z-index: 100; pointer-events: none;
+      line-height: 1.5; box-shadow: 0 2px 10px rgba(5,88,145,0.18);
+    }
+    .bar-tooltip::before {
+      content: ''; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%);
+      border: 5px solid transparent; border-bottom-color: #055891;
+    }
+    .bar-track:hover .bar-tooltip { display: block; }
+    .divider { height: 1px; background: rgba(0,0,0,0.1); margin: 22px 0; }
+    .nac-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-top: 4px; }
+    .nac-card { background: #f5f5f3; border-radius: 8px; padding: 12px 14px; border-left: 3px solid #055891; }
+    .nac-name { font-size: 12px; color: #555; margin-bottom: 4px; }
+    .nac-dodj { font-size: 16px; font-weight: 500; color: #055891; }
+    .nac-traz { font-size: 11px; color: #888; }
+    .nac-pct { display: inline-block; font-size: 10px; background: #e6f1fb; color: #0c447c; border-radius: 3px; padding: 1px 5px; margin-top: 3px; font-weight: 500; }
+    .ukupno-row { background: #055891; border-radius: 8px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+    .ukupno-label { font-size: 13px; font-weight: 500; color: #b5d4f4; }
+    .ukupno-iznos { font-size: 20px; font-weight: 500; color: #fff; }
+    .ukupno-trazeno { font-size: 11px; color: #85b7eb; text-align: right; }
+    .source { font-size: 10px; color: #999; margin-top: 18px; }
+    @media (max-width: 520px) {
+      .bar-label-wrap { flex: 0 0 140px; }
+      .bar-label { font-size: 11px; }
+      .nac-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header-band">
+    <div class="eyebrow">Ministarstvo za ljudska i manjinska prava • Crna Gora</div>
+    <h1>Finansiranje projekata nacionalnih zajednica — 221 odobreni projekat</h1>
+    <div class="sub">Ukupan odobreni iznos: <strong style="color:#fff;">1.690.000,00 €</strong> &nbsp;|&nbsp; Traženi iznos: <strong style="color:#fff;">5.492.850,52 €</strong></div>
+  </div>
+
+  <div class="chart-wrap">
+    <div class="section-label">Top 10 podnosilaca projekata — najveći odobreni iznos</div>
+    <div id="bars"></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div>
+    <div class="section-label">Dodijeljeni iznos po nacionalnim zajednicama</div>
+    <div class="nac-grid" id="nacGrid"></div>
+    <div class="ukupno-row" style="margin-top:12px;">
+      <div class="ukupno-label">Ukupno dodijeljeno</div>
+      <div>
+        <div class="ukupno-iznos">1.690.000,00 €</div>
+        <div class="ukupno-trazeno">Traženo: 5.492.850,52 €</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="source">Izvor: Prijedlog odluke Komisije za vrednovanje projekata br. 01-082/25-1261/1, 15.10.2025.</div>
+</div>
+
+<script>
+const top10 = [
+  { name: 'Srpski kulturni centar „Stefan Nemanja"', iznos: 25000, bodovi: 77.00, projekat: 'Portal „Srpske novine"' },
+  { name: 'Srpska književna zadruga u Crnoj Gori', iznos: 19950, bodovi: 69.83, projekat: 'Izdavačka djelatnost' },
+  { name: 'NVO „Mladi Romi Podgorice"', iznos: 19700, bodovi: 69.16, projekat: 'Tišina na Papiru: Priručna biblioteka romske literature' },
+  { name: 'C-Mediji', iznos: 18900, bodovi: 71.66, projekat: 'Produkcija srpskog radija Ćirilica' },
+  { name: 'NF „Građanska alijansa"', iznos: 18000, bodovi: 68.33, projekat: 'Manjine, prošlost i budućnost: lekcije za novu generaciju' },
+  { name: 'Nevladino udruženje „Pogled"', iznos: 17000, bodovi: 73.16, projekat: 'Religija i kultura kao mostovi, a ne kao zidovi' },
+  { name: 'NVO Hrvatska krovna zajednica „Dux Croatorum" Radio Dux', iznos: 15350, bodovi: 74.83, projekat: 'Dux – Glas zajedništva' },
+  { name: 'NVU „Savremene inicijative za bolje sjutra"', iznos: 13800, bodovi: 70.00, projekat: 'Različiti, ali rastemo rame uz rame' },
+  { name: 'NVU „Asocijacija za međukulturno djelovanje"', iznos: 13500, bodovi: 69.50, projekat: 'Mladi za multikulturalizam – obrazovanjem ka uvažavanju različitosti' },
+  { name: 'HBO „Bisjernica"', iznos: 13350, bodovi: 71.66, projekat: 'Muzičke i folklorne manifestacije srpskog naroda iz Crne Gore' },
+].sort((a, b) => b.iznos - a.iznos).map((d, i) => ({ ...d, rank: i + 1 }));
+
+const max = top10[0].iznos;
+const colors = ['#055891','#0d6ba8','#1577b8','#2283c0','#3290c8','#429dd0','#52aad8','#63b6de','#74c2e4','#85ceea'];
+
+const barsEl = document.getElementById('bars');
+top10.forEach((d, i) => {
+  const pct = (d.iznos / max) * 100;
+  const valStr = d.iznos.toLocaleString('de-DE', { minimumFractionDigits: 2 }) + ' €';
+  const showInside = pct > 42;
+  const row = document.createElement('div');
+  row.className = 'bar-row';
+  row.innerHTML = `
+    <span class="rank">${d.rank}.</span>
+    <div class="bar-label-wrap">
+      <span class="bar-label">${d.name}</span>
+      <div class="tooltip"><strong>${d.name}</strong><br>Projekat: ${d.projekat}<br>Bodovi: ${d.bodovi.toFixed(2)}</div>
+    </div>
+    <div class="bar-track" style="position:relative;">
+      <div class="bar-fill" data-pct="${pct}" style="background:${colors[i]};">
+        ${showInside ? `<span class="bar-val">${valStr}</span>` : ''}
+      </div>
+      ${!showInside ? `<span class="bar-val-out" style="position:absolute;left:calc(${pct}% + 6px);top:50%;transform:translateY(-50%);font-size:11px;font-weight:500;color:#055891;">${valStr}</span>` : ''}
+      <div class="bar-tooltip">
+        <strong style="display:block;margin-bottom:2px;">${valStr}</strong>
+        ${d.bodovi.toFixed(2)} bodova
+      </div>
+    </div>`;
+  barsEl.appendChild(row);
+});
+
+setTimeout(() => {
+  document.querySelectorAll('.bar-fill').forEach(el => {
+    el.style.width = el.dataset.pct + '%';
+  });
+}, 80);
+
+const nac = [
+  { name: 'Albanska', dodj: 109300, traz: 569833.80 },
+  { name: 'Bošnjačka', dodj: 362640, traz: 1215576.50 },
+  { name: 'Crnogorska', dodj: 0, traz: 8300 },
+  { name: 'Hrvatska', dodj: 56500, traz: 168629.52 },
+  { name: 'Multinacionalna', dodj: 613610, traz: 2155237.70 },
+  { name: 'Muslimanska', dodj: 73700, traz: 233408 },
+  { name: 'Romska', dodj: 155960, traz: 475976 },
+  { name: 'Srpska', dodj: 318290, traz: 665889 },
+];
+
+const grid = document.getElementById('nacGrid');
+nac.forEach(n => {
+  const pct = n.traz > 0 ? ((n.dodj / n.traz) * 100).toFixed(0) : 0;
+  const fmtD = n.dodj > 0 ? n.dodj.toLocaleString('de-DE', { minimumFractionDigits: 2 }) + ' €' : '—';
+  const fmtT = n.traz.toLocaleString('de-DE', { minimumFractionDigits: 2 }) + ' €';
+  grid.innerHTML += `
+    <div class="nac-card">
+      <div class="nac-name">${n.name}</div>
+      <div class="nac-dodj">${fmtD}</div>
+      <div class="nac-traz">Traženo: ${fmtT}</div>
+      ${n.dodj > 0
+        ? `<span class="nac-pct">${pct}% odobreno</span>`
+        : `<span class="nac-pct" style="background:#fee;color:#a32d2d;">0% odobreno</span>`}
+    </div>`;
+});
+</script>
+</body>
+</html>
